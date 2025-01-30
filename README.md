@@ -1,1 +1,33 @@
-# webapp
+# Assignment-1
+Assignment-1 is to create a Health check API which will help us understand if the APIs are working to connect with DataBase
+
+## Installation steps
+- First we will have to install npm modules 
+  ```bash
+   npm init -y 
+  ```
+- Install Express
+  ```bash
+  npm i nodemon express
+  ```
+- To run the server use
+   ```bash
+  npm start
+  ```
+- To install Sequelize and database driver and dotenv
+   ```bash
+  npm install --save sequelize
+  ```  
+  ```bash
+  npm install --save pg pg-hstore dotenv
+  ```
+## To check the Psql commands :
+- \c healthcheck_database
+- To check the tables present
+- \d  
+- To display the contents of table :
+- select * from public."HealthChecks";
+  
+## Postman:
+- http://localhost:3000/healthz
+  
