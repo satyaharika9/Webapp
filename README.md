@@ -31,3 +31,7 @@ Assignment-1 is to create a Health check API which will help us understand if th
 ## Postman:
 - http://localhost:3000/healthz
   
+## Testing the application using Jest and Supertest:
+- npm install --save-dev supertest
+- For resolving Jest and ESM modules issue :
+- npm install --save-dev @babel/core @babel/preset-env babel-jest

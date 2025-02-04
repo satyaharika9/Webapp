@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../postgresql/postgre.js";
 
 
+
     export const HealthCheck = sequelize.define("HealthCheck", {
         checkid: {
             type: DataTypes.INTEGER,
