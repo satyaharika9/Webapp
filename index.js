@@ -1,29 +1,24 @@
-import express from "express";
+import app from './app.js';
 import { connectDb, sequelize } from "./postgresql/postgre.js";
-import router from "./routes/healthcheckRoute.js";
+import dotenv from "dotenv";
 
 
+dotenv.config();
 
-const app = express();
-
-app.use(express.json());
-
-app.use("/", router);
-
-const PORT = 3000;
+const apport = process.env.APPORT;
 
 (async () =>{
 
 try {
     await connectDb();
-    
-    sequelize.sync({alter:true}).then(() => {
-        app.listen(PORT, () => {
+
+        sequelize.sync({alter:true}).then(() => {
+        app.listen(apport, () => {
             console.log("Server started")
         });
 
     })
-   
+  
 } catch (error) {
     console.log ("application start error",error)
 }
