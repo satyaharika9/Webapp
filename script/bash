@@ -60,7 +60,4 @@ echo "Initializing Node.js project..."
 cd /opt/csye6225/Harika_Panangipalli_002430361_02/webapp
 npm install
 
-echo "Setup completed"
-
-echo "Starting the server"
-exec sudo -u $USER npm start
+echo "Installation completed"
