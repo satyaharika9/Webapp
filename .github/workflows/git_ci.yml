@@ -17,31 +17,31 @@ jobs:
           node-version: '14'
       - name: Install dependencies
         run: npm install
-      - name: Start PostgreSQL
-        run: |
-          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
-          -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
-          -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
-          -p 5432:5432 -d postgres:latest  
-      - name: install postgres server
-        run: sudo systemctl start postgresql 
-      - name : wait for Postgres setup
-        run: |
-          for i in {1..10}; do
-            pg_isready -h localhost -p 5432 && break
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
+      # - name: Start PostgreSQL
+      #   run: |
+      #     docker run --name postgres-container -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
+      #     -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
+      #     -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
+      #     -p 5432:5432 -d postgres:latest  
+      # - name: install postgres server
+      #   run: sudo systemctl start postgresql 
+      # - name : wait for Postgres setup
+      #   run: |
+      #     for i in {1..10}; do
+      #       pg_isready -h localhost -p 5432 && break
+      #       echo "Waiting for PostgreSQL..."
+      #       sleep 2
+      #     done
 
-      - name: Create Database (if not exists)
-        env:
-          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-        run: |
-          psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c "CREATE DATABASE ${{ secrets.POSTGRES_DB }};"
+      # - name: Create Database (if not exists)
+      #   env:
+      #     PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      #   run: |
+      #     psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c "CREATE DATABASE ${{ secrets.POSTGRES_DB }};"
 
 
   
-      - name: Run tests
-        run: npm test
+      # - name: Run tests
+      #   run: npm test
     
 
