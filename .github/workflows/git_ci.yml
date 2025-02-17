@@ -17,26 +17,27 @@ jobs:
           node-version: '14'
       - name: Install dependencies
         run: npm install
-      - name: Print Environment Variables
-        env:
-          USERNAME: ${{ secrets.USERNAME }}
-          PASSWORD: ${{ secrets.PASSWORD }}
-          DATABASE: ${{ secrets.DATABASE }}
-          HOST: ${{ secrets.HOST }}
-          PORT: ${{ secrets.PORT }}
-        run: |
-          echo "USERNAME: $USERNAME"
-          echo "PASSWORD: $PASSWORD"
-          echo "DATABASE: $DATABASE"
-          echo "HOST: $HOST"
-          echo "PORT: $PORT"
-
       - name: Start PostgreSQL
         run: |
           docker run --name postgres-container -e USER=${{ secrets.USERNAME }} \
           -e PASSWORD=${{ secrets.PASSWORD }} \
           -e DATABASE=${{ secrets.DATABASE }} \
           -p 5432:5432 -d postgres:latest  
+      - name: Set Environment Variables
+        run: |
+          echo "USERNAME=${{ secrets.USERNAME }}" >> $GITHUB_ENV
+          echo "PASSWORD=${{ secrets.PASSWORD }}" >> $GITHUB_ENV
+          echo "DATABASE=${{ secrets.DATABASE }}" >> $GITHUB_ENV
+          echo "HOST=${{ secrets.HOST }}" >> $GITHUB_ENV
+          echo "PORT=${{ secrets.PORT }}" >> $GITHUB_ENV
+
+      - name: Debug Environment Variables
+        run: |
+          echo "USERNAME: $USERNAME"
+          echo "PASSWORD: $PASSWORD"
+          echo "DATABASE: $DATABASE"
+          echo "HOST: $HOST"
+          echo "PORT: $PORT"    
       - name: install postgres server
         run: sudo systemctl start postgresql 
       - name : wait for Postgres setup
