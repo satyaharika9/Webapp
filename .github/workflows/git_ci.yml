@@ -2,30 +2,40 @@ name: Git CI Webapp main
 
 on: 
   pull_request:
-   branches: [main]
+    branches: [main]
 
 jobs:
   test:
     name: Runner specification
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_USER: ${{ secrets.USERNAME }}
+          POSTGRES_PASSWORD: ${{ secrets.PASSWORD }}
+          POSTGRES_DB: ${{ secrets.DATABASE }}
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U ${{ secrets.USERNAME }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5  
+
     steps:
-      - name: checkout the repository
+      - name: Checkout the repository
         uses: actions/checkout@v4
+      
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '14'
+      
       - name: Install dependencies
         run: npm install
-      - name: Start PostgreSQL
-        run: |
-          docker run --name postgres-container -e USER=${{ secrets.USERNAME }} \
-          -e PASSWORD=${{ secrets.PASSWORD }} \
-          -e DATABASE=${{ secrets.DATABASE }} \
-          -p 5432:5432 -d postgres:latest  
-      - name: install postgres server
-        run: sudo systemctl start postgresql 
-      - name : wait for Postgres setup
+
+      - name: Wait for PostgreSQL to be ready
         run: |
           for i in {1..10}; do
             pg_isready -h localhost -p 5432 && break
@@ -33,9 +43,20 @@ jobs:
             sleep 2
           done
 
-      - name: Create Database
-        run: PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -c "CREATE DATABASE ${{ secrets.DATABASE }};" 
-  
+      - name: Set Environment Variables
+        run: |
+          echo "USERNAME=${{ secrets.USERNAME }}" >> $GITHUB_ENV
+          echo "PASSWORD=${{ secrets.PASSWORD }}" >> $GITHUB_ENV
+          echo "DATABASE=${{ secrets.DATABASE }}" >> $GITHUB_ENV
+          echo "HOST=localhost" >> $GITHUB_ENV
+          echo "PORT=5432" >> $GITHUB_ENV
+
+      - name: Create Database (if not exists)
+        run: |
+          PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -tc \
+          "SELECT 1 FROM pg_database WHERE datname='${{ secrets.DATABASE }}'" | grep -q 1 || \
+          PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -c \
+          "CREATE DATABASE ${{ secrets.DATABASE }};"
+
       - name: Run tests
         run: npm test
-    
