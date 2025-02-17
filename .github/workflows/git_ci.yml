@@ -27,6 +27,8 @@ jobs:
           -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
           -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
           -p 5432:5432 -d postgres:latest  
+      - name: install postgres server
+        run: sudo systemctl start postgresql     
 
       - name: Wait for PostgreSQL to be Ready
         run: |
