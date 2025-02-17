@@ -26,13 +26,13 @@ jobs:
       - name : wait for Postgres setup
         run: |
           for i in {1..10}; do
-            pg_isready -h ${{secrets.HOST }} -p 5432 && break
+            pg_isready -h localhost -p 5432 && break
             echo "Waiting for PostgreSQL..."
             sleep 2
           done
 
       - name: Create Database
-        run: PGPASSWORD=${{ secrets.PASSWORD }} psql -h postgres -U ${{ secrets.USERNAME }} -c 'CREATE DATABASE "${{ secrets.DATABASE }}";'
+        run: PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -c "CREATE DATABASE ${{ secrets.DATABASE }};" 
   
       - name: Run tests
         run: npm test
