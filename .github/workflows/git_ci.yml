@@ -23,6 +23,8 @@ jobs:
           -e PASSWORD=${{ secrets.PASSWORD }} \
           -e DATABASE=${{ secrets.DATABASE }} \
           -p 5432:5432 -d postgres:latest  
+      - name: install postgres server
+        run: sudo systemctl start postgresql 
       - name : wait for Postgres setup
         run: |
           for i in {1..10}; do
