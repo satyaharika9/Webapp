@@ -2,7 +2,7 @@ name: Git CI Webapp main
 
 on: 
   pull_request:
-    branches: [main]
+   branches: [main]
 
 jobs:
   test:
@@ -12,33 +12,34 @@ jobs:
       postgres:
         image: postgres:latest
         env:
-          POSTGRES_USER: ${{ secrets.USERNAME }}  
-          POSTGRES_PASSWORD: ${{ secrets.PASSWORD }}
-          POSTGRES_DB: ${{ secrets.DATABASE }}
+          USER: ${{ secrets.USERNAME }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          DATABASE: ${{ secrets.DATABASE }}
+          HOST: ${{secrets.HOST }}
         ports:
-          - "5432:5432"
+          - ${{ secrets.PORT }}:${{ secrets.PORT }}
+        # Set health checks to wait until postgres has started
         options: >-
-          --health-cmd "pg_isready -h localhost -U ${{ secrets.USERNAME }}"
+          --health-cmd "pg_isready -U ${{ secrets.USERNAME }}"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5  
 
     steps:
-      - name: Checkout the repository
+      - name: checkout the repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '14'
-
       - name: Install dependencies
         run: npm install
-
-      - name: Wait for PostgreSQL to be ready
+      - name: install postgres server
+        run: sudo systemctl start postgresql 
+      - name : Postgres setup 
         run: |
           for i in {1..10}; do
-            pg_isready -h localhost -p 5432 && break
+            pg_isready -h ${{secrets.HOST }} -p ${{ secrets.PORT }} && break
             echo "Waiting for PostgreSQL..."
             sleep 2
           done
@@ -57,3 +58,6 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.PASSWORD }}
           POSTGRES_DB: ${{ secrets.DATABASE }}
         run: npm test
+
+    
+
