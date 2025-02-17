@@ -40,7 +40,7 @@ jobs:
         sudo -i -u postgres psql -c "ALTER USER postgres WITH PASSWORD '${{ secrets.PASSWORD }}';"
         PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U postgres -c "CREATE DATABASE ${{ secrets.DATABASE }};"
     - name: Run tests
-      run: npm test -- --exit
+      run: npm test
 
 
     
