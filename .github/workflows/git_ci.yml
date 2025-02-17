@@ -2,44 +2,35 @@ name: Git CI Webapp main
 
 on: 
   pull_request:
-   branches: [main]
+    branches: [main]
 
 jobs:
   test:
     name: Runner specification
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:latest
-        env:
-          USER: ${{ secrets.USERNAME }}
-          PASSWORD: ${{ secrets.PASSWORD }}
-          DATABASE: ${{ secrets.DATABASE }}
-          HOST: ${{secrets.HOST }}
-        ports:
-          - ${{ secrets.PORT }}:${{ secrets.PORT }}
-        # Set health checks to wait until postgres has started
-        options: >-
-          --health-cmd "pg_isready -U ${{ secrets.USERNAME }}"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5  
-
     steps:
-      - name: checkout the repository
+      - name: Checkout the repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '14'
+
       - name: Install dependencies
         run: npm install
-      - name: install postgres server
-        run: sudo systemctl start postgresql 
-      - name : Postgres setup 
+
+      - name: Start PostgreSQL (Docker)
+        run: |
+          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.USERNAME }} \
+          -e POSTGRES_PASSWORD=${{ secrets.PASSWORD }} \
+          -e POSTGRES_DB=${{ secrets.DATABASE }} \
+          -p 5432:5432 -d postgres:latest  
+        
+      - name: Wait for PostgreSQL to be ready
         run: |
           for i in {1..10}; do
-            pg_isready -h ${{secrets.HOST }} -p ${{ secrets.PORT }} && break
+            pg_isready -h localhost -p 5432 && break
             echo "Waiting for PostgreSQL..."
             sleep 2
           done
