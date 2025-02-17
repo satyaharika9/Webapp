@@ -2,7 +2,7 @@ name: Git CI Webapp main
 
 on: 
   pull_request:
-   branches: [main]
+    branches: [main]
 
 jobs:
   test:
@@ -26,15 +26,29 @@ jobs:
           --health-retries 5  
 
     steps:
-      - name: checkout the repository
+      - name: Checkout the repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '14'
+
       - name: Install dependencies
         run: npm install
+<<<<<<< Updated upstream
       - name : Postgres setup 
+=======
+
+      - name: Start PostgreSQL (Docker)
+        run: |
+          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
+          -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
+          -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
+          -p 5432:5432 -d postgres:latest  
+        
+      - name: Wait for PostgreSQL to be ready
+>>>>>>> Stashed changes
         run: |
           for i in {1..10}; do
             pg_isready -h ${{secrets.HOST }} -p ${{ secrets.PORT }} && break
@@ -42,9 +56,20 @@ jobs:
             sleep 2
           done
 
+<<<<<<< Updated upstream
       - name: Create Database
         run: PGPASSWORD=${{ secrets.PASSWORD }} psql -h postgres -U ${{ secrets.USERNAME }} -c 'CREATE DATABASE "${{ secrets.DATABASE }}";'
   
       - name: Run tests
         run: npm test
     
+=======
+      - name: Ensure Database Exists (Ignore Error If Exists)
+        env:
+          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = '${{ secrets.POSTGRES_DB }}'" | grep -q 1 || psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c "CREATE DATABASE ${{ secrets.POSTGRES_DB }};"
+
+      - name: Run tests
+        run: npm test
+>>>>>>> Stashed changes
