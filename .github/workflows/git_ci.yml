@@ -19,9 +19,9 @@ jobs:
         run: npm install
       - name: Start PostgreSQL
         run: |
-          docker run --name postgres-container -e USER=${{ secrets.USERNAME }} \
-          -e PASSWORD=${{ secrets.PASSWORD }} \
-          -e DATABASE=${{ secrets.DATABASE }} \
+          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
+          -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
+          -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
           -p 5432:5432 -d postgres:latest  
       - name: install postgres server
         run: sudo systemctl start postgresql 
@@ -37,7 +37,7 @@ jobs:
         env:
           PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
-          psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c "CREATE DATABASE ${{ secrets.POSTGRES_DB }};" || true
+          psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c "CREATE DATABASE ${{ secrets.POSTGRES_DB }};"
 
 
   
