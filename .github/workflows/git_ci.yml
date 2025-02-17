@@ -8,34 +8,27 @@ jobs:
   test:
     name: Runner specification
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:latest
-        env:
-          POSTGRES_USER: ${{ secrets.USERNAME }}
-          POSTGRES_PASSWORD: ${{ secrets.PASSWORD }}
-          POSTGRES_DB: ${{ secrets.DATABASE }}
-        ports:
-          - "5432:5432"
-        options: >-
-          --health-cmd "pg_isready -U ${{ secrets.USERNAME }}"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5  
-
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v4
-      
+
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '14'
-      
+
       - name: Install dependencies
         run: npm install
 
-      - name: Wait for PostgreSQL to be ready
+      - name: Start PostgreSQL
+        run: |
+          docker run --name postgres-container \
+          -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
+          -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
+          -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
+          -p 5432:5432 -d postgres:latest  
+
+      - name: Wait for PostgreSQL to be Ready
         run: |
           for i in {1..10}; do
             pg_isready -h localhost -p 5432 && break
@@ -43,20 +36,12 @@ jobs:
             sleep 2
           done
 
-      - name: Set Environment Variables
-        run: |
-          echo "USERNAME=${{ secrets.USERNAME }}" >> $GITHUB_ENV
-          echo "PASSWORD=${{ secrets.PASSWORD }}" >> $GITHUB_ENV
-          echo "DATABASE=${{ secrets.DATABASE }}" >> $GITHUB_ENV
-          echo "HOST=localhost" >> $GITHUB_ENV
-          echo "PORT=5432" >> $GITHUB_ENV
-
       - name: Create Database (if not exists)
         run: |
-          PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -tc \
-          "SELECT 1 FROM pg_database WHERE datname='${{ secrets.DATABASE }}'" | grep -q 1 || \
-          PGPASSWORD=${{ secrets.PASSWORD }} psql -h localhost -U ${{ secrets.USERNAME }} -d postgres -c \
-          "CREATE DATABASE ${{ secrets.DATABASE }};"
+          PGPASSWORD=${{ secrets.POSTGRES_PASSWORD }} psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c \
+          "SELECT 1 FROM pg_database WHERE datname='${{ secrets.POSTGRES_DB }}'" | grep -q 1 || \
+          PGPASSWORD=${{ secrets.POSTGRES_PASSWORD }} psql -h localhost -U ${{ secrets.POSTGRES_USER }} -d postgres -c \
+          "CREATE DATABASE ${{ secrets.POSTGRES_DB }};"
 
       - name: Run tests
         run: npm test
