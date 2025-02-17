@@ -17,6 +17,13 @@ jobs:
           node-version: '14'
       - name: Install dependencies
         run: npm install
+      - name: Debug Secrets
+        run: |
+          echo "USERNAME: ${{ secrets.USERNAME }}"
+          echo "PASSWORD: ${{ secrets.PASSWORD }}"
+          echo "DATABASE: ${{ secrets.DATABASE }}"
+          echo "HOST: ${{ secrets.HOST }}"
+          echo "PORT: ${{ secrets.PORT }}"  
       - name: Start PostgreSQL
         run: |
           docker run --name postgres-container -e USER=${{ secrets.USERNAME }} \
