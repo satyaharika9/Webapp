@@ -1,4 +1,4 @@
-name: Git CI for Webapp
+name: Git CI Webapp main
 
 on: 
   pull_request:
@@ -8,6 +8,22 @@ jobs:
   test:
     name: Runner specification
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          USER: ${{ secrets.USERNAME }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          DATABASE: ${{ secrets.DATABASE }}
+          HOST: ${{secrets.HOST }}
+        ports:
+          - ${{ secrets.PORT }}:${{ secrets.PORT }}
+        # Set health checks to wait until postgres has started
+        options: >-
+          --health-cmd "pg_isready -U ${{ secrets.USERNAME }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5  
 
     steps:
       - name: checkout the repository
@@ -18,6 +34,17 @@ jobs:
           node-version: '14'
       - name: Install dependencies
         run: npm install
+      - name : Postgres setup 
+        run: |
+          for i in {1..10}; do
+            pg_isready -h ${{secrets.HOST }} -p ${{ secrets.PORT }} && break
+            echo "Waiting for PostgreSQL..."
+            sleep 2
+          done
+
+      - name: Create Database
+        run: PGPASSWORD=${{ secrets.PASSWORD }} psql -h postgres -U ${{ secrets.USERNAME }} -c 'CREATE DATABASE "${{ secrets.DATABASE }}";'
+  
       - name: Run tests
         run: npm test
     
