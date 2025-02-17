@@ -22,9 +22,9 @@ jobs:
 
       - name: Start PostgreSQL (Docker)
         run: |
-          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.POSTGRES_USER }} \
-          -e POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }} \
-          -e POSTGRES_DB=${{ secrets.POSTGRES_DB }} \
+          docker run --name postgres-container -e POSTGRES_USER=${{ secrets.USERNAME }} \
+          -e POSTGRES_PASSWORD=${{ secrets.PASSWORD }} \
+          -e POSTGRES_DB=${{ secrets.DATABASE }} \
           -p 5432:5432 -d postgres:latest  
         
       - name: Wait for PostgreSQL to be ready
