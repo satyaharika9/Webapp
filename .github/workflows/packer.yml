@@ -17,13 +17,13 @@ jobs:
         uses: hashicorp/setup-packer@main
 
       - name: Initialize Packer
-        working-directory: webapp/packer
+        working-directory: packer
         run: packer init .
 
       - name: Format Packer Templates
-        working-directory: webapp/packer
+        working-directory: packer
         run: packer fmt -check .
 
       - name: Validate Packer Templates
-        working-directory: webapp/packer
+        working-directory: packer
         run: packer validate .
