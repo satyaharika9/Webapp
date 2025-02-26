@@ -130,3 +130,7 @@ dist
 .pnp.*
 
 .DS_Store
+
+*.pkrvars.hcl
+*.pkr.hcl.backup
+packer.log
