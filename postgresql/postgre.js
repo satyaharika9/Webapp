@@ -27,6 +27,7 @@ export const connectDb = async () => {  // Number of tries before having to rest
         await sequelize.authenticate();
        
         console.log('Connection has been established successfully.');
+        
     } catch (error) {
         console.log('Retrying the connection');
 
