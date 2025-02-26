@@ -31,8 +31,8 @@ jobs:
           credentials_json: ${{ secrets.GCP_SERVICE }}
 
       - name: Build Application Artifact
-        run: |
-          zip -r webapp.zip webapp
+        run: zip -r webapp.zip .
+        working-directory: .
 
       - name: Initialize Packer
         working-directory: packer
