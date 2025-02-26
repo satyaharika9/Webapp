@@ -81,7 +81,7 @@ jobs:
           echo "GCP_EMAIL=$GCP_EMAIL" >> $GITHUB_ENV    
 
       - name: Build Application Artifact
-        run: zip -r webapp.zip webapp
+        run: zip -r webapp.zip .
 
       - name: Initialize Packer
         working-directory: packer
