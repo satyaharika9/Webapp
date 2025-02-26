@@ -16,12 +16,22 @@ jobs:
       - name: Install AWS CLI
         run: |
           sudo apt update
-          sudo apt install -y awscli
+          sudo apt install -y curl unzip
+          curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+          unzip awscliv2.zip
+          sudo ./aws/install
+          aws --version
+
 
       - name: Install GCP CLI
         run: |
           sudo apt update
-          sudo apt install -y google-cloud-sdk
+          sudo apt install -y curl apt-transport-https ca-certificates gnupg
+          echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+          curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
+          sudo apt update && sudo apt install -y google-cloud-cli
+          gcloud --version
+
 
       - name: Install Packer
         uses: hashicorp/setup-packer@main
