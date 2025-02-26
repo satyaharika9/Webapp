@@ -35,3 +35,16 @@ Assignment-1 is to create a Health check API which will help us understand if th
 - npm install --save-dev supertest
 - For resolving Jest and ESM modules issue :
 - npm install --save-dev @babel/core @babel/preset-env babel-jest
+
+## Branch Protection & Status Checks
+
+To ensure code quality and prevent accidental changes, this repository follows branch protection rules and status checks before merging pull requests.
+
+- **Branch Protection**:
+  - Direct pushes to `main` are restricted.
+  - All changes must go through a pull request (PR).
+
+- **Status Checks**:
+  - CI/CD workflows must pass before merging.
+  - Ensures stability
+
