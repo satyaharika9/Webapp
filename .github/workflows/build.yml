@@ -1,4 +1,4 @@
-name: CI Packer Build on Merge
+name: CI Packer Build 
 
 on:
   push:
