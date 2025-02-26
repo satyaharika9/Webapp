@@ -4,9 +4,12 @@ packer {
       source  = "github.com/hashicorp/amazon"
       version = "> 1.3"
     }
+    googlecompute = {
+      version = "> 1.1.2"
+      source  = "github.com/hashicorp/googlecompute"
+    }
   }
 }
-
 
 source "amazon-ebs" "aws_image" {
   region        = var.aws_region
@@ -16,28 +19,35 @@ source "amazon-ebs" "aws_image" {
   source_ami    = var.source_ami
   subnet_id     = var.subnet_id
   ssh_username  = var.ssh_username
-
   tags = {
     Name = "aws-mi"
   }
-
-
-  # EBS volume settings
   launch_block_device_mappings {
     delete_on_termination = true
-    device_name           = "/dev/sda1" #primary root volume deafult for ubuntu
-    volume_size           = 25          # Increase disk size for PostgreSQL
+    device_name           = "/dev/sda1"
+    volume_size           = 25
     volume_type           = "gp2"
   }
 }
 
+source "googlecompute" "gcp_image" {
+  project_id              = var.gcp_project_id
+  source_image_family     = "ubuntu-2204-lts"
+  source_image_project_id = ["ubuntu-os-cloud"]
+  image_name              = "google-mi-{{timestamp}}"
+  machine_type            = var.machine_type
+  region                  = var.gcp_region
+  zone                    = "${var.gcp_region}-${var.gcp_zone}"
+  ssh_username            = var.ssh_username
+  service_account_email   = var.service_account_email
+}
 
 build {
   sources = [
-    "source.amazon-ebs.aws_image"
+    "source.amazon-ebs.aws_image",
+    "source.googlecompute.gcp_image"
   ]
 
-  #  Updating OS
   provisioner "shell" {
     inline = [
       "sudo apt update -y",
@@ -45,26 +55,21 @@ build {
     ]
   }
 
-  # Install System Dependencies 
   provisioner "shell" {
     inline = [
       "export DEBIAN_FRONTEND=noninteractive",
       "sudo apt update -y",
-      "sudo apt install -y --no-install-recommends apt-utils", # Ensures faster package installs
+      "sudo apt install -y --no-install-recommends apt-utils",
       "sudo apt install -y --no-install-recommends postgresql postgresql-contrib unzip",
       "curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -",
       "sudo apt install -y --no-install-recommends nodejs",
     ]
   }
 
-
-  # Execute the user script
   provisioner "shell" {
     script = "./scripts/user"
   }
 
-
-  # webapp application
   provisioner "file" {
     source      = var.webapp_path
     destination = "/tmp/webapp.zip"
@@ -77,12 +82,12 @@ build {
   provisioner "shell" {
     script = "./scripts/db_bash"
     environment_vars = [
-      "DB_PASSWORD=${var.password}",
-      "DB_NAME=${var.database_name}",
-      "HOST=${var.host}",
-      "PORT=${var.port}",
+      "DB_PASSWORD=${var.db_password}",
+      "DB_NAME=${var.db_name}",
+      "HOST=${var.db_host}",
+      "PORT=${var.db_port}",
       "APPORT=${var.apport}",
-      "USERNAME=${var.username}",
+      "USERNAME=${var.db_username}",
     ]
   }
 
@@ -91,10 +96,7 @@ build {
     destination = "/tmp/webapp.service"
   }
 
-
   provisioner "shell" {
     script = "./scripts/script"
   }
-
-
 }

@@ -38,7 +38,7 @@ jobs:
         working-directory: packer
         run: packer init .
 
-      - name: Build AWS Image
+      - name: Build AWS & GCP Images
         working-directory: packer
         run: |
           packer build \
@@ -49,29 +49,15 @@ jobs:
             -var "profile=${{ secrets.PROFILE }}" \
             -var "subnet_id=${{ secrets.SUBNET_ID }}" \
             -var "ssh_username=${{ secrets.SSH_USERNAME }}" \
-            -var "database_name=${{ secrets.DATABASE }}" \
+            -var "db_name=${{ secrets.DATABASE }}" \
             -var "db_username=${{ secrets.USERNAME }}" \
             -var "db_password=${{ secrets.PASSWORD }}" \
             -var "db_host=${{ secrets.HOST }}" \
             -var "db_port=${{ secrets.PORT }}" \
-            -var "app_port=${{ secrets.APPORT }}" \
-            .
-
-      - name: Build GCP Image
-        working-directory: packer
-        run: |
-          packer build \
-            -var "webapp_path=$(pwd)/webapp.zip" \
+            -var "apport=${{ secrets.APPORT }}" \
             -var "gcp_project_id=${{ secrets.GCP_PROJECT_ID }}" \
             -var "gcp_region=${{ secrets.GCP_REGION }}" \
             -var "gcp_zone=${{ secrets.GCP_ZONE }}" \
             -var "machine_type=${{ secrets.MACHINE_TYPE }}" \
-            -var "ssh_username=${{ secrets.SSH_USERNAME }}" \
             -var "service_account_email=${{ secrets.GCP_SERVICE }}" \
-            -var "database_name=${{ secrets.DATABASE }}" \
-            -var "db_username=${{ secrets.USERNAME }}" \
-            -var "db_password=${{ secrets.PASSWORD }}" \
-            -var "db_host=${{ secrets.HOST }}" \
-            -var "db_port=${{ secrets.PORT }}" \
-            -var "app_port=${{ secrets.APPORT }}" \
             .
