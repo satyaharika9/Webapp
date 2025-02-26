@@ -14,17 +14,17 @@ variable "source_ami" {
 }
 
 variable "gcp_project_id" {
-  type = string
+  type    = string
   default = "dev-gcp"
 }
 
 variable "gcp_region" {
-  type = string
+  type    = string
   default = "us-east4"
 
 }
 variable "gcp_zone" {
-  type = string
+  type    = string
   default = "c"
 }
 
@@ -34,7 +34,7 @@ variable "machine_type" {
 }
 
 variable "subnet_id" {
-  type = string
+  type    = string
   default = "abc"
 }
 
@@ -44,7 +44,7 @@ variable "ssh_username" {
 }
 
 variable "password" {
-  type = string
+  type    = string
   default = "abc"
 }
 
@@ -74,12 +74,12 @@ variable "port" {
 }
 
 variable "service_account_email" {
-  type = string
+  type    = string
   default = "gcp-service"
 }
 
 variable "profile" {
-  type = string
+  type    = string
   default = "dev"
 }
 
