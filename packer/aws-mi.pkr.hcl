@@ -66,7 +66,7 @@ build {
 
   # webapp application
   provisioner "file" {
-    source      = "./webapp.zip"
+    source      = var.webapp_path
     destination = "/tmp/webapp.zip"
   }
 
