@@ -1,0 +1,25 @@
+name: Packer Format & Validate
+
+on:
+  pull_request:
+    branches: [main] 
+
+jobs:
+  pr-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Install Packer
+        uses: hashicorp/setup-packer@main
+
+      - name: Packer init
+        uses: packer init
+
+      - name: Format AWS Packer Template
+        run: packer fmt -check .
+
+      - name: Validate AWS Packer Template
+        run: packer validate .

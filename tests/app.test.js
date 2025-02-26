@@ -13,6 +13,7 @@ beforeAll(async () => {
 describe('HealthCheck API Integration Tests', () => {
     it('should insert a new record and return 200 OK', async () => {
         const response = await request(app).get('/healthz');
+        expect(response.status).toBe(200);
         expect(response.body).toEqual({});
         expect(response.headers["cache-control"]).toBe("no-cache, no-store, must-revalidate");
     });
