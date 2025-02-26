@@ -34,7 +34,6 @@ jobs:
         run: zip -r webapp.zip .
         working-directory: .
 
-
       - name: Initialize Packer
         working-directory: packer
         run: packer init .
