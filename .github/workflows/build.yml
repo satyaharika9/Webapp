@@ -30,6 +30,11 @@ jobs:
         with:
           credentials_json: ${{ secrets.GCP_SERVICE }}
 
+      - name: Extract GCP Service Account Email
+        run: |
+          GCP_EMAIL=$(jq -r '.client_email' <<< '${{ secrets.GCP_SERVICE }}')
+          echo "GCP_EMAIL=$GCP_EMAIL" >> $GITHUB_ENV    
+
       - name: Build Application Artifact
         run: zip -r webapp.zip .
         working-directory: .
@@ -59,5 +64,5 @@ jobs:
             -var "gcp_region=${{ secrets.GCP_REGION }}" \
             -var "gcp_zone=${{ secrets.GCP_ZONE }}" \
             -var "machine_type=${{ secrets.MACHINE_TYPE }}" \
-            -var "service_account_email=${{ secrets.GCP_SERVICE }}" \
+            -var "service_account_email=${{ env.GCP_EMAIL }}" \
             .
