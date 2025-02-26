@@ -43,14 +43,29 @@ variable "ssh_username" {
   default = "ubuntu"
 }
 
-variable "password" {
+variable "db_password" {
   type    = string
   default = "abc"
 }
 
-variable "database_name" {
+variable "db_host" {
   type    = string
-  default = "healthcheck_database"
+  default = "localhost"
+}
+
+variable "db_port" {
+  type    = number
+  default = 5432
+}
+
+variable "db_username" {
+  type    = string
+  default = "postgres"
+}
+
+variable "db_name" {
+  type    = string
+  default = "healthchecks_database"
 }
 
 variable "apport" {
@@ -58,20 +73,6 @@ variable "apport" {
   default = 3000
 }
 
-variable "username" {
-  type    = string
-  default = "postgres"
-}
-
-variable "host" {
-  type    = string
-  default = "localhost"
-}
-
-variable "port" {
-  type    = number
-  default = 5432
-}
 
 variable "service_account_email" {
   type    = string
