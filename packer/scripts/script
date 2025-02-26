@@ -1,6 +1,4 @@
 #!/bin/bash
-
-
 echo "Setting up systemd service for the web application..."
 
 # Ensure the service file exists before copying
