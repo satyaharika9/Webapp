@@ -1,4 +1,4 @@
-name: Packer Format & Validate
+name: CI Packer Format & Validate
 
 on:
   pull_request:
