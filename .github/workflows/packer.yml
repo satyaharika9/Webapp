@@ -6,6 +6,7 @@ on:
 
 jobs:
   pr-check:
+    name: Packer format and validate
     runs-on: ubuntu-latest
 
     steps:
@@ -15,11 +16,14 @@ jobs:
       - name: Install Packer
         uses: hashicorp/setup-packer@main
 
-      - name: Packer init
-        uses: packer init
+      - name: Initialize Packer
+        working-directory: webapp/packer
+        run: packer init .
 
-      - name: Format AWS Packer Template
+      - name: Format Packer Templates
+        working-directory: webapp/packer
         run: packer fmt -check .
 
-      - name: Validate AWS Packer Template
+      - name: Validate Packer Templates
+        working-directory: webapp/packer
         run: packer validate .
