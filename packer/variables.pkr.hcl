@@ -83,3 +83,7 @@ variable "profile" {
   default = "dev"
 }
 
+variable "webapp_path" {
+  type    = string
+  default = "./webapp.zip"
+}
