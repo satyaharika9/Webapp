@@ -50,6 +50,7 @@ build {
 
   provisioner "shell" {
     inline = [
+      "export DEBIAN_FRONTEND=noninteractive",
       "sudo apt update -y",
       "sudo apt upgrade -y"
     ]

@@ -8,6 +8,7 @@ on:
 jobs:
   build-images:
     name: Packer Build
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -36,12 +37,15 @@ jobs:
           echo "GCP_EMAIL=$GCP_EMAIL" >> $GITHUB_ENV    
 
       - name: Build Application Artifact
-        run: zip -r webapp.zip .
-        working-directory: .
+        run: zip -r webapp.zip webapp
 
       - name: Initialize Packer
         working-directory: packer
         run: packer init .
+
+      - name: Validate Packer
+        working-directory: packer
+        run: packer validate .
 
       - name: Build AWS & GCP Images
         working-directory: packer
