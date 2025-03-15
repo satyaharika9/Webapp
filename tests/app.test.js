@@ -6,7 +6,7 @@ import { sequelize } from "../postgresql/postgre.js";
 beforeAll(async () => {
     
 
-    await sequelize.authenticate();  
+    await sequelize.sync({ alter: true });  
 });
 
 
