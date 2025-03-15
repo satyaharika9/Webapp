@@ -118,21 +118,19 @@ jobs:
 
       - name: Extract Image Names from Logs
         run: |
-          if [ -f build.log ]; then
-            AMI_ID=$(grep -m1 'artifact,0,id' build.log | cut -d, -f6)
+          if [ -f manifest.json ]; then   
+            AMI_ID=$(jq -r '.builds[1].artifact_id' manifest.json | cut -d':' -f2)
+            echo "AMI_ID Found: $AMI_ID"
             echo "AMI_ID=$AMI_ID" >> $GITHUB_ENV
+
+            GCP_IMAGE_NAME=$(jq -r '.builds[0].artifact_id' manifest.json | cut -d':' -f2)
+            echo "GCP_IMAGE_NAME Found: $GCP_IMAGE_NAME"
+            echo "GCP_IMAGE_NAME=$GCP_IMAGE_NAME" >> $GITHUB_ENV
           else
-            echo "build.log not found!"
+            echo "ERROR: manifest.json not found!"
             exit 1
           fi
 
-          if [ -f gcp_build.log ]; then
-            GCP_IMAGE_NAME=$(grep -m1 'artifact,1,id' gcp_build.log | cut -d, -f6 | awk -F':' '{print $2}')
-            echo "GCP_IMAGE_NAME=$GCP_IMAGE_NAME" >> $GITHUB_ENV
-          else
-            echo "gcp_build.log not found!"
-            exit 1
-          fi
 
       - name: Configure AWS Credentials for Target Account
         uses: aws-actions/configure-aws-credentials@v1
@@ -170,4 +168,4 @@ jobs:
           gcloud compute --project=${{ secrets.GCP_TARGET_PROJECT }} images create copied-$GCP_IMAGE_NAME \
             --source-image=$GCP_IMAGE_NAME \
             --source-project=${{ secrets.GCP_PROJECT_ID }} \
-            --storage-location=${{ secrets.GCP_REGION }}
+            --storage-location=${{ secrets.GCP_REGION }} 
