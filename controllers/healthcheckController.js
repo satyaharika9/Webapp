@@ -11,7 +11,19 @@ export const getCheck = async (req, res) => {
             }).send()
            
         }
-        await sequelize.sync({alter:true});
+
+        const tables = await sequelize.getQueryInterface().showAllTables();
+        
+        
+        const tableExists = tables.includes('HealthChecks');  
+
+        if (!tableExists) {
+            console.error("HealthCheck table is missing");
+            return res.status(503).set({
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+            }).send();
+        }
 
         // Inserting a health check record
         const newRecord = await HealthCheck.create();

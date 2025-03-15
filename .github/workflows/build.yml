@@ -115,8 +115,10 @@ jobs:
             -var "machine_type=${{ secrets.MACHINE_TYPE }}" \
             -var "service_account_email=${{ env.GCP_EMAIL }}" \
             .
+            
 
       - name: Extract Image Names from Logs
+        working-directory: packer
         run: |
           if [ -f manifest.json ]; then   
             AMI_ID=$(jq -r '.builds[1].artifact_id' manifest.json | cut -d':' -f2)
