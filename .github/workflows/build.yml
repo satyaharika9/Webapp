@@ -115,3 +115,59 @@ jobs:
             -var "machine_type=${{ secrets.MACHINE_TYPE }}" \
             -var "service_account_email=${{ env.GCP_EMAIL }}" \
             .
+
+      - name: Extract Image Names from Logs
+        run: |
+          if [ -f build.log ]; then
+            AMI_ID=$(grep -m1 'artifact,0,id' build.log | cut -d, -f6)
+            echo "AMI_ID=$AMI_ID" >> $GITHUB_ENV
+          else
+            echo "build.log not found!"
+            exit 1
+          fi
+
+          if [ -f gcp_build.log ]; then
+            GCP_IMAGE_NAME=$(grep -m1 'artifact,1,id' gcp_build.log | cut -d, -f6 | awk -F':' '{print $2}')
+            echo "GCP_IMAGE_NAME=$GCP_IMAGE_NAME" >> $GITHUB_ENV
+          else
+            echo "gcp_build.log not found!"
+            exit 1
+          fi
+
+      - name: Configure AWS Credentials for Target Account
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_TARGET_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_TARGET_SECRET_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Setup Google Cloud CLI for Image Copy
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_TARGET_SERVICE }}
+
+      - name: Extract GCP Service Account Email
+        run: |
+          GCP_TARGET_EMAIL=$(jq -r '.client_email' <<< '${{ secrets.GCP_TARGET_SERVICE }}')
+          echo "GCP_TARGET_EMAIL=$GCP_TARGET_EMAIL" >> $GITHUB_ENV
+
+      - name: Copy Images
+        run: |
+          aws ec2 modify-image-attribute --image-id $AMI_ID \
+            --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT }}]}" \
+            --region ${{ secrets.AWS_REGION }} --profile default
+
+          aws ec2 copy-image --source-image-id $AMI_ID \
+            --source-region ${{ secrets.AWS_REGION }} --region ${{ secrets.AWS_REGION }} \
+            --name "AMI-$(date +%Y%m%d%H%M%S)" \
+            --profile default --query "ImageId" --output text
+
+          gcloud compute images add-iam-policy-binding $GCP_IMAGE_NAME \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --member="projectEditor:${{ secrets.GCP_TARGET_PROJECT }}" \
+            --role="roles/compute.imageUser"
+
+          gcloud compute --project=${{ secrets.GCP_TARGET_PROJECT }} images create copied-$GCP_IMAGE_NAME \
+            --source-image=$GCP_IMAGE_NAME \
+            --source-project=${{ secrets.GCP_PROJECT_ID }} \
+            --storage-location=${{ secrets.GCP_REGION }}
