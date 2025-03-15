@@ -100,8 +100,6 @@ build {
   provisioner "shell" {
     script = "./scripts/script"
   }
-<<<<<<< Updated upstream
-=======
 
   post-processor "manifest" {
     output     = "manifest.json"
@@ -111,5 +109,4 @@ build {
     }
   }
 
->>>>>>> Stashed changes
 }
