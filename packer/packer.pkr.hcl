@@ -80,17 +80,17 @@ build {
     script = "./scripts/file_extract"
   }
 
-  provisioner "shell" {
-    script = "./scripts/db_bash"
-    environment_vars = [
-      "DB_PASSWORD=${var.db_password}",
-      "DB_NAME=${var.db_name}",
-      "HOST=${var.db_host}",
-      "PORT=${var.db_port}",
-      "APPORT=${var.apport}",
-      "USERNAME=${var.db_username}",
-    ]
-  }
+  # provisioner "shell" {
+  #   script = "./scripts/db_bash"
+  #   environment_vars = [
+  #     "DB_PASSWORD=${var.db_password}",
+  #     "DB_NAME=${var.db_name}",
+  #     "HOST=${var.db_host}",
+  #     "PORT=${var.db_port}",
+  #     "APPORT=${var.apport}",
+  #     "USERNAME=${var.db_username}",
+  #   ]
+  # }
 
   provisioner "file" {
     source      = "config/webapp.service"
