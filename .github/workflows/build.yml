@@ -144,9 +144,9 @@ jobs:
       - name: Copy Images
         run: |
           aws ec2 modify-image-attribute --image-id $AMI_ID \
-            --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT }}]}" \
-            --region ${{ secrets.AWS_REGION }} --profile default
-
+            --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT}}}]" \
+            --region ${{ secrets.AWS_REGION }} 
+            
       - name: Setup Google Cloud CLI for Image Copy
         uses: google-github-actions/auth@v1
         with:
@@ -154,13 +154,8 @@ jobs:
 
       - name: Copy GCP Image 
         run: |
-          gcloud compute images add-iam-policy-binding $GCP_IMAGE_NAME \
-            --project=${{ secrets.GCP_PROJECT_ID }} \
-            --member="projectEditor:${{ secrets.GCP_TARGET_PROJECT }}" \
-            --role="roles/compute.imageUser"
-
           gcloud compute --project=${{ secrets.GCP_TARGET_PROJECT }} images create copied-$GCP_IMAGE_NAME \
             --source-image=$GCP_IMAGE_NAME \
             --source-project=${{ secrets.GCP_PROJECT_ID }} \
             --storage-location=${{ secrets.GCP_REGION }}     
-    
+  
