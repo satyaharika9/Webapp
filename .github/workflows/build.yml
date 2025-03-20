@@ -114,40 +114,20 @@ jobs:
             -var "gcp_zone=${{ secrets.GCP_ZONE }}" \
             -var "machine_type=${{ secrets.MACHINE_TYPE }}" \
             -var "service_account_email=${{ env.GCP_EMAIL }}" \
-            .
-            
+            . | tee $HOME/packer_output.log
 
-      - name: Extract Image Names from Logs
-        working-directory: packer
+      - name: Extract AMI ID and GCP Image Name
+        id: extract_packer_outputs
         run: |
-          if [ -f manifest.json ]; then   
-            AMI_ID=$(jq -r '.builds[1].artifact_id' manifest.json | cut -d':' -f2)
-            echo "AMI_ID Found: $AMI_ID"
-            echo "AMI_ID=$AMI_ID" >> $GITHUB_ENV            
-          else
-            echo "ERROR: manifest.json not found!"
-            exit 1
-          fi
-
-
-      - name: Configure AWS Credentials for Target Account
-        uses: aws-actions/configure-aws-credentials@v1
-        with:
-          aws-access-key-id: ${{ secrets.AWS_TARGET_KEY }}
-          aws-secret-access-key: ${{ secrets.AWS_TARGET_SECRET_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
-
-      - name: Copy Images
-        run: |       
+          AMI_ID=$(grep -oP 'ami-[a-f0-9]+' $HOME/packer_output.log | tail -1)
+          echo "ami-id=$AMI_ID" >> $GITHUB_ENV
+          
+      - name: Share AWS AMI with Another AWS Account
+        run: |
           aws ec2 modify-image-attribute \
-            --image-id $AMI_ID \
-            --launch-permission "{\"Add\":[{\"UserId\":\"${{ secrets.AWS_TARGET_ACCOUNT }}\"}]}" \
-            --region ${{ secrets.AWS_REGION }}
-
-            
-      - name: Setup Google Cloud CLI for Image Copy
-        uses: google-github-actions/auth@v1
-        with:
-          credentials_json: ${{ secrets.GCP_TARGET_SERVICE }}
+            --image-id ${{ env.ami-id }} \
+            --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT }} }]" \
+            --region ${{ secrets.AWS_REGION }} 
+      
 
       
