@@ -15,6 +15,7 @@ export const sequelize = new Sequelize(database, username, password, {
     port: port,
     dialect: 'postgres',
     timezone: 'Etc/UTC', // Force UTC timezone
+    ssl: true,
     dialectOptions: {
         UTC: true,
         dateStrings: true,
@@ -22,7 +23,7 @@ export const sequelize = new Sequelize(database, username, password, {
     }
 });
 
-export const connectDb = async () => {  // Number of tries before having to restart 
+export const connectDb = async () => {  
     try {
         await sequelize.authenticate();
        

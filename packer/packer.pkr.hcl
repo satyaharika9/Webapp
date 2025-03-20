@@ -4,10 +4,10 @@ packer {
       source  = "github.com/hashicorp/amazon"
       version = "> 1.3"
     }
-    googlecompute = {
-      version = "> 1.1.2"
-      source  = "github.com/hashicorp/googlecompute"
-    }
+    # googlecompute = {
+    #   version = "> 1.1.2"
+    #   source  = "github.com/hashicorp/googlecompute"
+    # }
   }
 }
 
@@ -30,22 +30,22 @@ source "amazon-ebs" "aws_image" {
   }
 }
 
-source "googlecompute" "gcp_image" {
-  project_id              = var.gcp_project_id
-  source_image_family     = "ubuntu-2204-lts"
-  source_image_project_id = ["ubuntu-os-cloud"]
-  image_name              = "google-mi-{{timestamp}}"
-  machine_type            = var.machine_type
-  region                  = var.gcp_region
-  zone                    = "${var.gcp_region}-${var.gcp_zone}"
-  ssh_username            = var.ssh_username
-  service_account_email   = var.service_account_email
-}
+# source "googlecompute" "gcp_image" {
+#   project_id              = var.gcp_project_id
+#   source_image_family     = "ubuntu-2204-lts"
+#   source_image_project_id = ["ubuntu-os-cloud"]
+#   image_name              = "google-mi-{{timestamp}}"
+#   machine_type            = var.machine_type
+#   region                  = var.gcp_region
+#   zone                    = "${var.gcp_region}-${var.gcp_zone}"
+#   ssh_username            = var.ssh_username
+#   service_account_email   = var.service_account_email
+# }
 
 build {
   sources = [
     "source.amazon-ebs.aws_image",
-    "source.googlecompute.gcp_image"
+    # "source.googlecompute.gcp_image"
   ]
 
   provisioner "shell" {
@@ -61,7 +61,7 @@ build {
       "export DEBIAN_FRONTEND=noninteractive",
       "sudo apt update -y",
       "sudo apt install -y --no-install-recommends apt-utils",
-      "sudo apt install -y --no-install-recommends postgresql postgresql-contrib unzip",
+      "sudo apt install -y --no-install-recommends unzip",
       "curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -",
       "sudo apt install -y --no-install-recommends nodejs",
     ]
@@ -80,17 +80,19 @@ build {
     script = "./scripts/file_extract"
   }
 
-  # provisioner "shell" {
-  #   script = "./scripts/db_bash"
-  #   environment_vars = [
-  #     "DB_PASSWORD=${var.db_password}",
-  #     "DB_NAME=${var.db_name}",
-  #     "HOST=${var.db_host}",
-  #     "PORT=${var.db_port}",
-  #     "APPORT=${var.apport}",
-  #     "USERNAME=${var.db_username}",
-  #   ]
-  # }
+  provisioner "shell" {
+    script = "./scripts/db_bash"
+    environment_vars = [
+      "DB_PASSWORD=${var.db_password}",
+      "DB_NAME=${var.db_name}",
+      "HOST=${var.db_host}",
+      "PORT=${var.db_port}",
+      "APPORT=${var.apport}",
+      "USERNAME=${var.db_username}",
+      "AWS_REGION=${var.aws_region}",
+      "S3_BUCKET_NAME=${var.s3_bucket}",
+    ]
+  }
 
   provisioner "file" {
     source      = "config/webapp.service"

@@ -13,20 +13,20 @@ variable "source_ami" {
   default = "ami-05295e614f3f04be4"
 }
 
-variable "gcp_project_id" {
-  type    = string
-  default = "dev-gcp"
-}
+# variable "gcp_project_id" {
+#   type    = string
+#   default = "dev-gcp"
+# }
 
-variable "gcp_region" {
-  type    = string
-  default = "us-east4"
+# variable "gcp_region" {
+#   type    = string
+#   default = "us-east4"
 
-}
-variable "gcp_zone" {
-  type    = string
-  default = "c"
-}
+# }
+# variable "gcp_zone" {
+#   type    = string
+#   default = "c"
+# }
 
 variable "machine_type" {
   type    = string
@@ -74,10 +74,10 @@ variable "apport" {
 }
 
 
-variable "service_account_email" {
-  type    = string
-  default = "gcp-service"
-}
+# variable "service_account_email" {
+#   type    = string
+#   default = "gcp-service"
+# }
 
 variable "profile" {
   type    = string
@@ -89,4 +89,7 @@ variable "webapp_path" {
   default = "./webapp.zip"
 }
 
-
+variable "s3_bucket" {
+  type    = string
+  default = "s3_aws_bucket"
+}

@@ -123,11 +123,7 @@ jobs:
           if [ -f manifest.json ]; then   
             AMI_ID=$(jq -r '.builds[1].artifact_id' manifest.json | cut -d':' -f2)
             echo "AMI_ID Found: $AMI_ID"
-            echo "AMI_ID=$AMI_ID" >> $GITHUB_ENV
-
-            GCP_IMAGE_NAME=$(jq -r '.builds[0].artifact_id' manifest.json | cut -d':' -f2)
-            echo "GCP_IMAGE_NAME Found: $GCP_IMAGE_NAME"
-            echo "GCP_IMAGE_NAME=$GCP_IMAGE_NAME" >> $GITHUB_ENV
+            echo "AMI_ID=$AMI_ID" >> $GITHUB_ENV            
           else
             echo "ERROR: manifest.json not found!"
             exit 1
@@ -142,20 +138,16 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Copy Images
-        run: |
-          aws ec2 modify-image-attribute --image-id $AMI_ID \
-            --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT}}}]" \
-            --region ${{ secrets.AWS_REGION }} 
+        run: |       
+          aws ec2 modify-image-attribute \
+            --image-id $AMI_ID \
+            --launch-permission "{\"Add\":[{\"UserId\":\"${{ secrets.AWS_TARGET_ACCOUNT }}\"}]}" \
+            --region ${{ secrets.AWS_REGION }}
+
             
       - name: Setup Google Cloud CLI for Image Copy
         uses: google-github-actions/auth@v1
         with:
           credentials_json: ${{ secrets.GCP_TARGET_SERVICE }}
 
-      - name: Copy GCP Image 
-        run: |
-          gcloud compute --project=${{ secrets.GCP_TARGET_PROJECT }} images create copied-$GCP_IMAGE_NAME \
-            --source-image=$GCP_IMAGE_NAME \
-            --source-project=${{ secrets.GCP_PROJECT_ID }} \
-            --storage-location=${{ secrets.GCP_REGION }}     
-  
+      
