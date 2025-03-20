@@ -134,4 +134,3 @@ dist
 *.pkrvars.hcl
 *.pkr.hcl.backup
 packer.log
-webapp.zip
