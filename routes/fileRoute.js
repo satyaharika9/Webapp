@@ -2,12 +2,13 @@ import { Router } from "express";
 import multer from "multer";
 import { uploadFile, getFile, deleteFile } from "../controllers/filesController.js";
 
-const router = Router();
+const filesRouter = Router();
+const storage = multer.memoryStorage();
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Routes
-router.post("/", uploadFile);
-router.get("/:id", getFile);
-router.delete("/:id", deleteFile);
+filesRouter.post("/", upload.single("file"), uploadFile);
+filesRouter.get("/:id", getFile);
+filesRouter.delete("/:id", deleteFile);
 
-export default router;
+export default filesRouter;
