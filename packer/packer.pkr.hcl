@@ -4,10 +4,10 @@ packer {
       source  = "github.com/hashicorp/amazon"
       version = "> 1.3"
     }
-    # googlecompute = {
-    #   version = "> 1.1.2"
-    #   source  = "github.com/hashicorp/googlecompute"
-    # }
+    googlecompute = {
+      version = "> 1.1.2"
+      source  = "github.com/hashicorp/googlecompute"
+    }
   }
 }
 
@@ -30,22 +30,22 @@ source "amazon-ebs" "aws_image" {
   }
 }
 
-# source "googlecompute" "gcp_image" {
-#   project_id              = var.gcp_project_id
-#   source_image_family     = "ubuntu-2204-lts"
-#   source_image_project_id = ["ubuntu-os-cloud"]
-#   image_name              = "google-mi-{{timestamp}}"
-#   machine_type            = var.machine_type
-#   region                  = var.gcp_region
-#   zone                    = "${var.gcp_region}-${var.gcp_zone}"
-#   ssh_username            = var.ssh_username
-#   service_account_email   = var.service_account_email
-# }
+source "googlecompute" "gcp_image" {
+  project_id              = var.gcp_project_id
+  source_image_family     = "ubuntu-2204-lts"
+  source_image_project_id = ["ubuntu-os-cloud"]
+  image_name              = "google-mi-{{timestamp}}"
+  machine_type            = var.machine_type
+  region                  = var.gcp_region
+  zone                    = "${var.gcp_region}-${var.gcp_zone}"
+  ssh_username            = var.ssh_username
+  service_account_email   = var.service_account_email
+}
 
 build {
   sources = [
     "source.amazon-ebs.aws_image",
-    # "source.googlecompute.gcp_image"
+    "source.googlecompute.gcp_image"
   ]
 
   provisioner "shell" {
