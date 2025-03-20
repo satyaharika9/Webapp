@@ -5,13 +5,20 @@ import multer from "multer";
 import dotenv from "dotenv";
 
 dotenv.config();
-
+AWS.config.update({
+    accessKeyId: process.env.AWS_KEY,
+    secretAccessKey: process.env.AWS_SECRET_KEY,
+    region: process.env.AWS_REGION
+});
 // Configure AWS S3
 const s3 = new AWS.S3({
     region: process.env.AWS_REGION
 });
 
+
 const bucketName = process.env.AWS_BUCKET_NAME;
+
+
 
 // Set up multer storage for in-memory uploads
 const storage = multer.memoryStorage();
@@ -19,6 +26,7 @@ const upload = multer({ storage: storage });
 
 // Upload File API: `/v1/files`
 export const uploadFile = async (req, res) => {
+    console.log("Received file:", req.file);
     try {
         if (!req.file) {
             return res.status(400).json({ message: "No file uploaded" });
