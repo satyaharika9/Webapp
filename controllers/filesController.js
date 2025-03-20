@@ -1,4 +1,4 @@
-import { File } from "../../webapp 3/models/database.js";
+import { File } from "../models/database.js";
 import { v4 as uuidv4 } from "uuid";
 import AWS from "aws-sdk";
 import multer from "multer";
