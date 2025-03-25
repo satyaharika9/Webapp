@@ -175,7 +175,40 @@
       "custom_data": {
         "my_custom_data": "example"
       }
+    },
+    {
+      "name": "aws_image",
+      "builder_type": "amazon-ebs",
+      "build_time": 1742784685,
+      "files": null,
+      "artifact_id": "us-east-1:ami-00680e54d3bedafec",
+      "packer_run_uuid": "9984120d-7cbd-dc23-b5dd-2f48cf337a7a",
+      "custom_data": {
+        "my_custom_data": "example"
+      }
+    },
+    {
+      "name": "aws_image",
+      "builder_type": "amazon-ebs",
+      "build_time": 1742843808,
+      "files": null,
+      "artifact_id": "us-east-1:ami-0624e5426de74edd7",
+      "packer_run_uuid": "3c3a03b9-df02-c4f4-5a98-13797a980a66",
+      "custom_data": {
+        "my_custom_data": "example"
+      }
+    },
+    {
+      "name": "aws_image",
+      "builder_type": "amazon-ebs",
+      "build_time": 1742850702,
+      "files": null,
+      "artifact_id": "us-east-1:ami-0160cdff01fc375b0",
+      "packer_run_uuid": "01972ff3-ea2f-0cfb-c6d8-ec84ebd5d51e",
+      "custom_data": {
+        "my_custom_data": "example"
+      }
     }
   ],
-  "last_run_uuid": "aca81d84-977d-99ce-88d2-7c7e36ada070"
+  "last_run_uuid": "01972ff3-ea2f-0cfb-c6d8-ec84ebd5d51e"
 }

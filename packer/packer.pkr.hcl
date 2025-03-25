@@ -95,6 +95,15 @@ build {
   }
 
   provisioner "file" {
+    source      = "config/cloud_watch.json"
+    destination = "/tmp/cloud_watch.json"
+  }
+
+  provisioner "shell" {
+    script = "./scripts/cloudwatch"
+  }
+
+  provisioner "file" {
     source      = "config/webapp.service"
     destination = "/tmp/webapp.service"
   }
