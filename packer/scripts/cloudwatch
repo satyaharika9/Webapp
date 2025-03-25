@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# Install CloudWatch agent
+# echo "-------Installing CloudWatch agent-------"
+# sudo apt-get install -y amazon-cloudwatch-agent
+
+curl https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb -O /tmp/cloudwatch.deb
+sudo dpkg -i /tmp/cloudwatch.deb
+
+echo "Creating CloudWatch Agent configuration directory..."
+sudo mkdir -p /opt/aws/amazon-cloudwatch-agent/etc
+
+echo "copy the files"
+sudo cp /tmp/cloudwatch-agent.json /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+
+sudo systemctl enable amazon-cloudwatch-agent
+sudo systemctl start amazon-cloudwatch-agent
+
