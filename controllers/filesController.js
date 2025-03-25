@@ -5,20 +5,17 @@ import multer from "multer";
 import dotenv from "dotenv";
 
 dotenv.config();
-AWS.config.update({
-    accessKeyId: process.env.AWS_KEY,
-    secretAccessKey: process.env.AWS_SECRET_KEY,
-    region: process.env.AWS_REGION
-});
+// AWS.config.update({
+//     accessKeyId: process.env.AWS_KEY,
+//     secretAccessKey: process.env.AWS_SECRET_KEY,
+//     region: process.env.AWS_REGION
+// });
 // Configure AWS S3
 const s3 = new AWS.S3({
     region: process.env.AWS_REGION
 });
 
-
 const bucketName = process.env.AWS_BUCKET_NAME;
-
-
 
 // Set up multer storage for in-memory uploads
 const storage = multer.memoryStorage();
@@ -77,7 +74,7 @@ export const uploadFile = async (req, res) => {
     }
 };
 
-// Get File Metadata API: `/v1/files/:id`
+// Get File Metadata API: `/v1/file/:id`
 export const getFile = async (req, res) => {
     try {
         const file = await File.findByPk(req.params.id);
@@ -99,7 +96,7 @@ export const getFile = async (req, res) => {
     }
 };
 
-// Delete File API: `/v1/files/:id`
+// Delete File API: `/v1/file/:id`
 export const deleteFile = async (req, res) => {
     try {
         const file = await File.findByPk(req.params.id);

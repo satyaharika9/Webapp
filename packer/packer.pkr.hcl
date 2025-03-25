@@ -93,6 +93,15 @@ build {
       "S3_BUCKET_NAME=${var.s3_bucket}",
     ]
   }
+  
+  provisioner "file" {
+  source      = "config/cloud_watch.json"
+  destination = "/tmp/cloud_watch.json"
+}
+
+  provisioner "shell" {
+    script = "./scripts/cloudwatch"
+  }
 
   provisioner "file" {
     source      = "config/webapp.service"
