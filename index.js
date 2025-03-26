@@ -1,40 +1,36 @@
 import app from './app.js';
 import { connectDb, sequelize } from "./postgresql/postgre.js";
 import dotenv from "dotenv";
+import logger from './logger/logger.js';
 
 dotenv.config();
 
 const apport = process.env.APPORT;
 
-(async () =>{
-
-try {
+(async () => {
+  try {
     await connectDb();
-    
+    logger.info("Connected to the database.");
 
-    console.log("Checking existing tables...");
+    logger.info("Checking existing tables...");
     const tables = await sequelize.getQueryInterface().showAllTables();
 
-    const requiredTables = ['HealthChecks', 'File']; 
-
+    const requiredTables = ['HealthChecks', 'File'];
     const missingTables = requiredTables.filter(table => !tables.includes(table));
 
     if (missingTables.length > 0) {
-        console.log(`Missing tables detected: ${missingTables.join(", ")}`);
-        await sequelize.sync({ alter: true });  
-        console.log("Tables have been synchronized.");
+      logger.warn(`Missing tables detected: ${missingTables.join(", ")}`);
+      await sequelize.sync({ alter: true });
+      logger.info("Tables have been synchronized.");
     } else {
-        console.log("All required tables exist, skipping sync.");
+      logger.info("All required tables exist, skipping sync.");
     }
 
     app.listen(apport, () => {
-        console.log("Server started on port", apport);
+      logger.info(`Server started on port ${apport}`);
     });
-  
-} catch (error) {
-    console.log ("application start error",error)
-}
+
+  } catch (error) {
+    logger.error("Application start error", error);
+  }
 })();
-
-
- 
