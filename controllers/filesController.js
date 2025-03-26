@@ -4,6 +4,8 @@ import AWS from "aws-sdk";
 import multer from "multer";
 import dotenv from "dotenv";
 import logger from "../logger/logger.cjs";
+import client from "../logger/metrics.js";
+import { cli } from "winston/lib/winston/config/index.js";
 
 dotenv.config();
 
@@ -23,6 +25,8 @@ const upload = multer({ storage: storage });
 
 // Upload File API: POST /v1/file
 export const uploadFile = async (req, res) => {
+    const start = Date.now();
+    client.increment('file.upload.count');
     logger.info("Received file upload request");
 
     if (!req.file) {
@@ -33,13 +37,15 @@ export const uploadFile = async (req, res) => {
     const file_id = uuidv4();
 
     try {
+        const s3Start = Date.now();
         const s3Response = await s3.upload({
             Bucket: bucketName,
             Key: file_id,
             Body: req.file.buffer,
             ContentType: req.file.mimetype
         }).promise();
-
+        client.timing('s3.upload.duration', Date.now() - s3Start);// db timing
+        const dbStart = Date.now();
         const newFile = await File.create({
             id: file_id,
             fileName: req.file.originalname,
@@ -47,6 +53,8 @@ export const uploadFile = async (req, res) => {
             fileSize: req.file.size,
             uploadDate: new Date()
         });
+        client.timing('db.insert.duration', Date.now() - dbStart);
+        client.timing('file.upload.duration', Date.now() - start); // total duration
 
         logger.info(`File uploaded successfully: ${file_id}`);
 
@@ -66,6 +74,9 @@ export const uploadFile = async (req, res) => {
 // Get File Metadata API: GET /v1/file/:id
 export const getFile = async (req, res) => {
     const fileId = req.params.id;
+    const start = Date.now(); // 🔹 For timing
+    client.increment('file.get.count'); 
+
 
     if (!fileId) {
         logger.warn("Missing file ID in request");
@@ -73,13 +84,15 @@ export const getFile = async (req, res) => {
     }
 
     try {
+        const dbStart = Date.now();
         const file = await File.findByPk(fileId);
+        client.timing('db.query.duration', Date.now() - dbStart);
 
-        if (!file) {
+        if (!file) {  
             logger.warn(`File not found: ${fileId}`);
             return res.status(404).json({ message: "File not found" });
         }
-
+        client.timing('file.get.duration', Date.now() - start);
         return res.status(200).json({
             id: file.id,
             file_name: file.fileName,
@@ -96,6 +109,8 @@ export const getFile = async (req, res) => {
 // Delete File API: DELETE /v1/file/:id
 export const deleteFile = async (req, res) => {
     const fileId = req.params.id;
+    const start = Date.now();
+    client.increment('file.delete.count');
 
     if (!fileId) {
         logger.warn("Missing file ID in delete request");
@@ -103,30 +118,35 @@ export const deleteFile = async (req, res) => {
     }
 
     try {
+        const dbStart = Date.now();
         const file = await File.findByPk(fileId);
+        client.timing('db.query.duration', Date.now() - dbStart);
 
         if (!file) {
             logger.warn(`File not found for deletion: ${fileId}`);
             return res.status(404).json({ message: "File not found" });
         }
-
+        const s3Start = Date.now();
         try {
             await s3.deleteObject({
                 Bucket: bucketName,
                 Key: file.id
             }).promise();
+            client.timing('s3.delete.duration', Date.now() - s3Start);
         } catch (s3Error) {
             logger.error("Error deleting from S3", s3Error);
             return res.status(503).json({ message: "S3 service unavailable" });
         }
 
         try {
+            const dbDeleteStart = Date.now();
             await file.destroy();
+            client.timing('db.delete.duration', Date.now() - dbDeleteStart);
         } catch (dbError) {
             logger.error("Error deleting from DB", dbError);
             return res.status(503).json({ message: "Database service unavailable" });
         }
-
+        client.timing('file.delete.duration', Date.now() - start);
         logger.info(`File deleted successfully: ${fileId}`);
         return res.status(204).send();
 

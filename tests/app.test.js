@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../app.js';
 import { sequelize } from "../postgresql/postgre.js";
+import client from '../logger/metrics.js';
 
 
 beforeAll(async () => {
@@ -78,5 +79,6 @@ describe('HealthCheck API Integration Tests', () => {
 afterAll(async () => {
 
     await sequelize.close();  // Close the database connection
+    client.close(); 
 });
 
