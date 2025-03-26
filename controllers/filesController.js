@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import AWS from "aws-sdk";
 import multer from "multer";
 import dotenv from "dotenv";
-import logger from "../logger/logger.js";
+import logger from "../logger/logger.cjs";
 
 dotenv.config();
 

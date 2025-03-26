@@ -1,7 +1,7 @@
 import app from './app.js';
 import { connectDb, sequelize } from "./postgresql/postgre.js";
 import dotenv from "dotenv";
-import logger from './logger/logger.js';
+import logger from './logger/logger.cjs';
 
 dotenv.config();
 

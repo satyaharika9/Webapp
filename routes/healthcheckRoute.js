@@ -1,6 +1,6 @@
 import express from "express";
 import { getCheck } from "../controllers/healthcheckController.js";
-import logger from "../logger/logger.js"; 
+import logger from "../logger/logger.cjs"; 
 
 const router = express();
 
