@@ -1,7 +1,7 @@
-
-export default  {  
-    transformIgnorePatterns: ['node_modules/(?!(sucrase)/)'],
-    transform: {
-      '^.+\\.(js|jsx|ts|tsx|mjs)$': 'babel-jest',
-    },
-  }
+export default {
+  transform: {},
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
+  testEnvironment: 'node'
+};
