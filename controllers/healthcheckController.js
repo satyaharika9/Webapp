@@ -1,47 +1,48 @@
-import { createLogger, format, transports } from 'winston';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { sequelize } from "../postgresql/postgre.js";
+import { HealthCheck } from "../models/database.js";
+import logger from "../logger/logger.js";
 
+export const getCheck = async (req, res) => {
+    try {
+        if (Object.keys(req.query).length > 0 || req._body || Object.keys(req.body).length > 0 || req.get('Content-Length') !== undefined) {
+            logger.error("The request body is not allowed");
+            return res.status(400).set({
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+            }).send()
+           
+        }
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+        const tables = await sequelize.getQueryInterface().showAllTables();
+        
+        
+        const tableExists = tables.includes('HealthChecks');  
 
-let logFilePath = '/var/log/webapp.log';
+        if (!tableExists) {
+            logger.error("Error in health check, table missing");
+            return res.status(503).set({
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+            }).send();
+        }
 
+        // Inserting a health check record
+        const newRecord = await HealthCheck.create();
 
-try {
-  if (!fs.existsSync(logFilePath)) {
-    fs.writeFileSync(logFilePath, '', { flag: 'a' });
-  }
-} catch (err) {
-  logFilePath = path.join(__dirname, '../fallback.log');
-  if (!fs.existsSync(logFilePath)) {
-    fs.writeFileSync(logFilePath, '', { flag: 'a' });
-  }
+        //console.log('Inserted record datetime:', newRecord);
+
+        logger.info("Health check endpoint called");
+        return res.status(200).set({
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+        }).send()
+        
+
+    } catch (error) {
+        logger.error("Error in health check", error.message);
+        res.status(503).set({
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+        }).send()
+    }
 }
-
-// JSON-style logging format
-const jsonLogFormat = format.printf(({ timestamp, level, message, stack }) => {
-  return JSON.stringify({
-    timestamp,
-    level: level.toUpperCase(),
-    message: stack || message
-  });
-});
-
-// Winston logger
-const logger = createLogger({
-  level: 'info',
-  format: format.combine(
-    format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    format.errors({ stack: true }),
-    jsonLogFormat
-  ),
-  transports: [
-    new transports.File({ filename: logFilePath })
-  ],
-  exitOnError: false
-});
-
-export default logger;
