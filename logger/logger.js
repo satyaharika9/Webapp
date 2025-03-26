@@ -1,43 +1,42 @@
-const { createLogger, format, transports } = require('winston');
-const { timestamp, errors, printf, combine } = format;
-const fs = require('fs');
-const path = require('path');
-
+import { createLogger, format, transports } from 'winston';
+import fs from 'fs';
+import path from 'path';
 
 let logFilePath = '/var/log/webapp.log';
 
+
 try {
-    if (!fs.existsSync(logFilePath)) {
-        fs.writeFileSync(logFilePath, '', { flag: 'a' });
-    }
+  if (!fs.existsSync(logFilePath)) {
+    fs.writeFileSync(logFilePath, '', { flag: 'a' });
+  }
 } catch (err) {
-    logFilePath = path.join(__dirname, '../fallback.log');
-    if (!fs.existsSync(logFilePath)) {
-        fs.writeFileSync(logFilePath, '', { flag: 'a' });
-    }
+  logFilePath = path.join(__dirname, '../fallback.log');
+  if (!fs.existsSync(logFilePath)) {
+    fs.writeFileSync(logFilePath, '', { flag: 'a' });
+  }
 }
 
-// JSON-style log 
-const jsonLogFormat = printf(({ timestamp, level, message, stack }) => {
-    return JSON.stringify({
-        timestamp,
-        level: level.toUpperCase(),
-        message: stack || message
-    });
+// JSON-style logging format
+const jsonLogFormat = format.printf(({ timestamp, level, message, stack }) => {
+  return JSON.stringify({
+    timestamp,
+    level: level.toUpperCase(),
+    message: stack || message
+  });
 });
 
-// Winston logger configuration
+// Winston logger
 const logger = createLogger({
-    level: 'info',
-    format: combine(
-        timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-        errors({ stack: true }),
-        jsonLogFormat
-    ),
-    transports: [
-        new transports.File({ filename: logFilePath })
-    ],
-    exitOnError: false
+  level: 'info',
+  format: format.combine(
+    format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    format.errors({ stack: true }),
+    jsonLogFormat
+  ),
+  transports: [
+    new transports.File({ filename: logFilePath })
+  ],
+  exitOnError: false
 });
 
-module.exports = logger;
+export default logger;
