@@ -1,6 +1,6 @@
 import { sequelize } from "../postgresql/postgre.js";
 import { HealthCheck } from "../models/database.js";
-import logger from "../logger/logger.js";
+import logger from "../logger/logger.cjs";
 
 export const getCheck = async (req, res) => {
     try {
