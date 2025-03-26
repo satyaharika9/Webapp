@@ -1,8 +1,11 @@
-const { createLogger, format, transports } = require('winston');
-const { timestamp, errors, printf, combine } = format;
-const fs = require('fs');
-const path = require('path');
+import { createLogger, format, transports } from 'winston';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+// Get __dirname in ES Module style
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 let logFilePath = '/var/log/webapp.log';
 
@@ -17,8 +20,8 @@ try {
     }
 }
 
-// JSON-style log 
-const jsonLogFormat = printf(({ timestamp, level, message, stack }) => {
+// JSON-style log
+const jsonLogFormat = format.printf(({ timestamp, level, message, stack }) => {
     return JSON.stringify({
         timestamp,
         level: level.toUpperCase(),
@@ -26,12 +29,11 @@ const jsonLogFormat = printf(({ timestamp, level, message, stack }) => {
     });
 });
 
-// Winston logger configuration
 const logger = createLogger({
     level: 'info',
-    format: combine(
-        timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-        errors({ stack: true }),
+    format: format.combine(
+        format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+        format.errors({ stack: true }),
         jsonLogFormat
     ),
     transports: [
@@ -40,4 +42,4 @@ const logger = createLogger({
     exitOnError: false
 });
 
-module.exports = logger;
+export default logger;
