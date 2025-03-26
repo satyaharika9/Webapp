@@ -2,6 +2,7 @@ import express from "express";
 
 import router from "./routes/healthcheckRoute.js";
 import filesRouter from "./routes/fileRoute.js"
+import logger from "./logger/logger.js";
 
 
 const app = express();
