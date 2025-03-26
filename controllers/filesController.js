@@ -3,17 +3,17 @@ import { v4 as uuidv4 } from "uuid";
 import AWS from "aws-sdk";
 import multer from "multer";
 import dotenv from "dotenv";
-import logger from "../logger/logger.cjs";
+import logger from "../logger/logger.js";
 import client from "../logger/metrics.js";
-import { cli } from "winston/lib/winston/config/index.js";
+
 
 dotenv.config();
 
-AWS.config.update({
-    accessKeyId: process.env.AWS_KEY,
-    secretAccessKey: process.env.AWS_SECRET_KEY,
-    region: process.env.AWS_REGION
-});
+// AWS.config.update({
+//     accessKeyId: process.env.AWS_KEY,
+//     secretAccessKey: process.env.AWS_SECRET_KEY,
+//     region: process.env.AWS_REGION
+// });
 
 const s3 = new AWS.S3({
     region: process.env.AWS_REGION
@@ -54,7 +54,7 @@ export const uploadFile = async (req, res) => {
             uploadDate: new Date()
         });
         client.timing('db.insert.duration', Date.now() - dbStart);
-        client.timing('file.upload.duration', Date.now() - start); // total duration
+        client.timing('file.upload.duration', Date.now() - start); 
 
         logger.info(`File uploaded successfully: ${file_id}`);
 
