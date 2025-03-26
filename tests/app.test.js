@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../app.js';
 import { sequelize } from "../postgresql/postgre.js";
+import client from '../logger/metrics.js';
 
 
 beforeAll(async () => {
