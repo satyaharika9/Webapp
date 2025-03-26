@@ -78,5 +78,6 @@ describe('HealthCheck API Integration Tests', () => {
 afterAll(async () => {
 
     await sequelize.close();  // Close the database connection
+    client.close(); 
 });
 
