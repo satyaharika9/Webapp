@@ -1,10 +1,11 @@
 import { sequelize } from "../postgresql/postgre.js";
 import { HealthCheck } from "../models/database.js";
+import logger from "../logger/logger.js";
 
 export const getCheck = async (req, res) => {
     try {
         if (Object.keys(req.query).length > 0 || req._body || Object.keys(req.body).length > 0 || req.get('Content-Length') !== undefined) {
-
+            logger.error("The request body is not allowed");
             return res.status(400).set({
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
                 'Pragma': 'no-cache',
@@ -18,7 +19,7 @@ export const getCheck = async (req, res) => {
         const tableExists = tables.includes('HealthChecks');  
 
         if (!tableExists) {
-            console.error("HealthCheck table is missing");
+            logger.error("Error in health check, table missing");
             return res.status(503).set({
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
                 'Pragma': 'no-cache',
@@ -30,7 +31,7 @@ export const getCheck = async (req, res) => {
 
         //console.log('Inserted record datetime:', newRecord);
 
-
+        logger.info("Health check endpoint called");
         return res.status(200).set({
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
@@ -38,7 +39,7 @@ export const getCheck = async (req, res) => {
         
 
     } catch (error) {
-        console.error("Error during health check:", error.message);
+        logger.error("Error in health check", error.message);
         res.status(503).set({
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
