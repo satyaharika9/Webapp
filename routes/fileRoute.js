@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { uploadFile, getFile, deleteFile } from "../controllers/filesController.js";
 import logger from "../logger/logger.js";
+import client from "../logger/metrics.js";
 
 const filesRouter = Router();
 const storage = multer.memoryStorage();
@@ -14,6 +15,7 @@ filesRouter.delete("/:id", deleteFile);
 // no id for get
 filesRouter.get("/", (req, res) => {
     logger.warn("No id passed for GET method");
+    client.increment("file.get.missing_id");
     return res.status(400).json({ message: "File ID is required" });
 
 });
@@ -21,22 +23,22 @@ filesRouter.get("/", (req, res) => {
 // no id for delete
 filesRouter.delete("/", (req, res) => {
     logger.warn("No id passed for DELETE method");
+    client.increment("file.get.missing_id");
     return res.status(400).json({ message: "File ID is required" });
 });
 
 const methodNotAllowed = (req, res) => {
     logger.warn(`Method ${req.method} not allowed on ${req.originalUrl}`);
+    client.increment(`file.method_not_allowed.${req.method.toLowerCase()}`);
     return res.status(405).set({
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'Pragma': 'no-cache',
     }).json({});
 };
 
-filesRouter.put("/", methodNotAllowed);
-filesRouter.patch("/", methodNotAllowed);
-
-filesRouter.put("/:id", methodNotAllowed);
-filesRouter.patch("/:id", methodNotAllowed);
-filesRouter.post("/:id", methodNotAllowed);
+["put", "patch", "post", "head"].forEach(method => {
+    filesRouter[method]("/:id", methodNotAllowed);
+    filesRouter[method]("/", methodNotAllowed);
+});
 
 export default filesRouter;
