@@ -50,9 +50,9 @@ To ensure code quality and prevent accidental changes, this repository follows b
 
 
 - **The command used for importing the certificate**:
-- aws acm import-certificate \
-  --certificate fileb://demo_harikapanangipalli_me/demo_harikapanangipalli_me.crt \
-  --private-key fileb://demo_harikapanangipalli_me/demo.key \
-  --certificate-chain fileb://demo_harikapanangipalli_me/demo_harikapanangipalli_me.ca-bundle \
-  --region us-east-1 \
-  --profile demo 
+  - aws acm import-certificate \
+    --certificate fileb://demo_harikapanangipalli_me/demo_harikapanangipalli_me.crt \
+    --private-key fileb://demo_harikapanangipalli_me/demo.key \
+    --certificate-chain fileb://demo_harikapanangipalli_me/demo_harikapanangipalli_me.ca-bundle \
+    --region us-east-1 \
+    --profile demo 
