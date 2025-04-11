@@ -30,7 +30,7 @@ export const uploadFile = async (req, res) => {
     logger.info("Received file upload request");
 
     if (!req.file) {
-        logger.warn("No file provided in upload request");
+        logger.error("No file provided in upload request");
         return res.status(400).json({ message: "No file uploaded" });
     }
 
@@ -74,12 +74,12 @@ export const uploadFile = async (req, res) => {
 // Get File Metadata API: GET /v1/file/:id
 export const getFile = async (req, res) => {
     const fileId = req.params.id;
-    const start = Date.now(); // 🔹 For timing
+    const start = Date.now(); //  For timing
     client.increment('file.get.count'); 
 
 
     if (!fileId) {
-        logger.warn("Missing file ID in request");
+        logger.error("Missing file ID in request");
         return res.status(400).json({ message: "File ID is required" });
     }
 
@@ -89,7 +89,7 @@ export const getFile = async (req, res) => {
         client.timing('db.query.duration', Date.now() - dbStart);
 
         if (!file) {  
-            logger.warn(`File not found: ${fileId}`);
+            logger.error(`File not found: ${fileId}`);
             return res.status(404).json({ message: "File not found" });
         }
         client.timing('file.get.duration', Date.now() - start);
@@ -113,7 +113,7 @@ export const deleteFile = async (req, res) => {
     client.increment('file.delete.count');
 
     if (!fileId) {
-        logger.warn("Missing file ID in delete request");
+        logger.error("Missing file ID in delete request");
         return res.status(400).json({ message: "File ID is required" });
     }
 
