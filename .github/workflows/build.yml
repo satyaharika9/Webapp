@@ -123,12 +123,86 @@ jobs:
           AMI_ID=$(grep -oP 'ami-[a-f0-9]+' $HOME/packer_output.log | tail -1)
           echo "ami-id=$AMI_ID" >> $GITHUB_ENV
           
-      - name: Share AWS AMI with Another AWS Account
+      - name: Share AWS AMI with Demo AWS Account
         run: |
           aws ec2 modify-image-attribute \
             --image-id ${{ env.ami-id }} \
             --launch-permission "Add=[{UserId=${{ secrets.AWS_TARGET_ACCOUNT }} }]" \
             --region ${{ secrets.AWS_REGION }} 
-      
 
+      - name: Configure Demo AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_TARGET_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_TARGET_SECRET_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}      
       
+      - name: Retrieve Launch Metadata from Secrets Manager
+        id: fetch_asg_meta
+        run: |
+          SECRET_NAME=$(aws secretsmanager list-secrets \
+          --query "SecretList[?starts_with(Name, 'launch-data-')].Name" \
+          --output text)
+
+          SECRET_JSON=$(aws secretsmanager get-secret-value \
+            --secret-id "$SECRET_NAME" \
+            --query SecretString \
+            --output text)
+
+          echo "LAUNCH_TEMPLATE_ID=$(echo $SECRET_JSON | jq -r '.launch_template_id')" >> $GITHUB_ENV
+          echo "ASG_NAME=$(echo $SECRET_JSON | jq -r '.autoscaling_group_name')" >> $GITHUB_ENV
+
+      - name: Create New Launch Template Version
+        id: create_template_version
+        run: |
+          echo "Creating new launch template version..."
+          NEW_VERSION=$(aws ec2 create-launch-template-version \
+            --launch-template-id "$LAUNCH_TEMPLATE_ID" \
+            --source-version 1 \
+            --version-description "CI/CD deploy: new AMI" \
+            --launch-template-data "{\"ImageId\":\"${{ env.ami-id }}\"}" \
+            --query 'LaunchTemplateVersion.VersionNumber' \
+            --output text)
+          
+          echo "New Launch Template Version: $NEW_VERSION"
+          echo "NEW_LT_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+
+      - name: Start ASG Instance Refresh
+        id: instance_refresh
+        run: |
+          echo "Starting instance refresh for ASG: $ASG_NAME"
+          REFRESH_ID=$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name "$ASG_NAME" \
+            --strategy Rolling \
+            --region ${{ secrets.AWS_REGION }} \
+            --query 'InstanceRefreshId' \
+            --output text)
+
+          echo "Instance refresh started with ID: $REFRESH_ID"
+          echo "REFRESH_ID=$REFRESH_ID" >> $GITHUB_ENV
+
+      - name: Wait for ASG Refresh Completion
+        run: |
+          echo "Waiting for instance refresh to complete..."
+          while true; do
+            STATUS=$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name "$ASG_NAME" \
+              --region ${{ secrets.AWS_REGION }} \
+              --query "InstanceRefreshes[?InstanceRefreshId=='$REFRESH_ID'].Status" \
+              --output text)
+
+            echo "Current status: $STATUS"
+
+            if [[ "$STATUS" == "Successful" ]]; then
+              echo "Instance refresh completed successfully!"
+              break
+            elif [[ "$STATUS" == "Failed" || "$STATUS" == "Cancelled" ]]; then
+              echo "Instance refresh failed or cancelled!"
+              exit 1
+            fi
+
+            sleep 30
+          done
+    
+    
+    

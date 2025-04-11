@@ -14,7 +14,7 @@ filesRouter.get("/:id", getFile);
 filesRouter.delete("/:id", deleteFile);
 // no id for get
 filesRouter.get("/", (req, res) => {
-    logger.warn("No id passed for GET method");
+    logger.error("No id passed for GET method");
     client.increment("file.get.missing_id");
     return res.status(400).json({ message: "File ID is required" });
 
@@ -22,13 +22,13 @@ filesRouter.get("/", (req, res) => {
 
 // no id for delete
 filesRouter.delete("/", (req, res) => {
-    logger.warn("No id passed for DELETE method");
+    logger.error("No id passed for DELETE method");
     client.increment("file.get.missing_id");
     return res.status(400).json({ message: "File ID is required" });
 });
 
 const methodNotAllowed = (req, res) => {
-    logger.warn(`Method ${req.method} not allowed on ${req.originalUrl}`);
+    logger.error(`Method ${req.method} not allowed on ${req.originalUrl}`);
     client.increment(`file.method_not_allowed.${req.method.toLowerCase()}`);
     return res.status(405).set({
         'Cache-Control': 'no-cache, no-store, must-revalidate',

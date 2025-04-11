@@ -2,6 +2,7 @@ import express from "express";
 
 import router from "./routes/healthcheckRoute.js";
 import filesRouter from "./routes/fileRoute.js"
+import cicdrouter from "./routes/cicdRoute.js";
 import logger from "./logger/logger.js";
 
 
@@ -21,5 +22,6 @@ app.use((req, res, next) => {
 
 app.use("/v1/file", filesRouter);
 app.use("/", router);
+app.use('/', cicdrouter);
 
 export default app;  
