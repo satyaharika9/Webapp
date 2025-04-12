@@ -1,11 +1,12 @@
 import { sequelize } from "../postgresql/postgre.js";
-import { CiCd } from "../models/database.js";
+import { HealthCheck } from "../models/database.js";
 import logger from "../logger/logger.js";
 import client from "../logger/metrics.js";
 
 export const getCICDCheck = async (req, res) => {
     const start = Date.now();
     client.increment('cicd.get.count');
+
     try {
         if (
             Object.keys(req.query).length > 0 ||
@@ -24,16 +25,16 @@ export const getCICDCheck = async (req, res) => {
         const tables = await sequelize.getQueryInterface().showAllTables();
         client.timing('cicd.db.query.duration', Date.now() - dbStart);
 
-        const tableExists = tables.includes('CiCds');
+        const tableExists = tables.includes('HealthChecks'); 
         if (!tableExists) {
-            logger.error("Error in /cicd, table missing");
+            logger.error("Error in /cicd, HealthCheck table missing");
             return res.status(503).set({
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
                 'Pragma': 'no-cache',
             }).send();
         }
 
-        await CiCd.create();
+        await HealthCheck.create();  
         client.timing('cicd.get.duration', Date.now() - start);
         logger.info("CI/CD check successful");
 
