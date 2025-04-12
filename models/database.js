@@ -15,19 +15,19 @@ export const HealthCheck = sequelize.define("HealthCheck", {
   },
 });
 
-export const CiCd = sequelize.define("CiCd", {
-  checkid: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    allowNull: false,
-    autoIncrement: true,
-  },
-  datetime: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
-  },
-});
+// export const CiCd = sequelize.define("CiCd", {
+//   checkid: {
+//     type: DataTypes.INTEGER,
+//     primaryKey: true,
+//     allowNull: false,
+//     autoIncrement: true,
+//   },
+//   datetime: {
+//     type: DataTypes.DATE,
+//     allowNull: false,
+//     defaultValue: DataTypes.NOW,
+//   },
+// });
 
 export const File = sequelize.define("File", {
   id: {
