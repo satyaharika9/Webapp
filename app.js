@@ -20,7 +20,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use("/v1/file", filesRouter);
+app.use("/v2/file", filesRouter);
 app.use("/", router);
 app.use('/', cicdrouter);
 
